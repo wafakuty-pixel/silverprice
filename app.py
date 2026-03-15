@@ -13,7 +13,13 @@ st.title("📈 Silver Price Forecaster (5 Years Historical -> 1 Year Predict)")
 
 @st.cache_data
 def load_data():
-    ticker = yf.Ticker("SI=F")
+    import requests
+    session = requests.Session()
+    session.headers.update({
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    })
+    
+    ticker = yf.Ticker("SI=F", session=session)
     hist_data = ticker.history(period="5y")
     hist_data.reset_index(inplace=True)
     hist_data['Date'] = pd.to_datetime(hist_data['Date']).dt.date
