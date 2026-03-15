@@ -14,15 +14,17 @@ st.title("📈 Silver Price Forecaster (5 Years Historical -> 1 Year Predict)")
 @st.cache_data
 def load_data():
     import requests
-    session = requests.Session()
-    session.headers.update({
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
-    })
+    url = 'https://query1.finance.yahoo.com/v8/finance/chart/SI=F?range=5y&interval=1d'
+    headers = {'User-Agent': 'Mozilla/5.0'}
+    response = requests.get(url, headers=headers)
+    data = response.json()
     
-    ticker = yf.Ticker("SI=F", session=session)
-    hist_data = ticker.history(period="5y")
-    hist_data.reset_index(inplace=True)
-    hist_data['Date'] = pd.to_datetime(hist_data['Date']).dt.date
+    timestamps = data['chart']['result'][0]['timestamp']
+    prices = data['chart']['result'][0]['indicators']['quote'][0]['close']
+    
+    hist_data = pd.DataFrame({'Date': pd.to_datetime(timestamps, unit='s'), 'Close': prices})
+    hist_data.dropna(inplace=True) # Drop any NaN prices just in case
+    hist_data['Date'] = hist_data['Date'].dt.date
     return hist_data
 
 data_load_state = st.text('Loading silver price data...')

@@ -5,3 +5,4 @@ statsmodels
 numpy
 pandas
 scikit-learn
+requests
